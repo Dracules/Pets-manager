@@ -7,7 +7,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import axios, { AxiosError } from 'axios';
 
-type UseAnimalEditorOptions<T> = {
+export type UseAnimalEditorOptions<T> = {
   loadById: (id: string) => Promise<T>;
   createItem: (data: T) => Promise<void>;
   updateItem: (id: string, data: Partial<T>) => Promise<void>;
@@ -16,7 +16,7 @@ type UseAnimalEditorOptions<T> = {
   defaultValues?: DefaultValues<T>;
 };
 
-export default function useAnimalEditor<T extends Animal>({
+export function useAnimalEditor<T extends Animal>({
   loadById,
   createItem,
   updateItem,
