@@ -1,5 +1,4 @@
 import useFetchData from '../model/useFetchData';
-import type { CommonBaseTableProps } from '../model/BaseTableProps';
 import type { AnimalType } from '../../animal/model/animal.type';
 import { toast } from 'react-toastify';
 import {
@@ -13,20 +12,33 @@ import { useCallback, useMemo } from 'react';
 import type { PaginationResult } from '../../../shared/model/interfaces/pagination.result';
 import PaginationComponent from './PaginationComponent';
 import { LoadErrorComponent } from './ErrorComponent';
-import { SortingState } from '@tanstack/react-table';
+import { ColumnDef, SortingState } from '@tanstack/react-table';
 import {
   isSortColumn,
   SortColumns,
 } from '../../../shared/model/types/sort.columns';
 import { ROUTES } from '../../../shared/routes/constants/routes';
+import AnimalTable from './AnimalTableBase';
+import catAdditionalColumns from '../../cat/model/catAdditionalColumns';
+import dogAdditionalColumns from '../../dog/model/dogAdditionalColumns';
+import parrotAdditionalColumns from '../../parrot/model/parrotAdditionalColumns';
 
 const EMPTY_ARRAY: never[] = [];
+const TABLE_ADDITIONAL_COLUMNS: Record<AnimalType, ColumnDef<any>[]> = {
+  cat: catAdditionalColumns,
+  dog: dogAdditionalColumns,
+  parrot: parrotAdditionalColumns,
+};
 
 function createAnimalTablePage<T extends AnimalResponse>(
-  AnimalTable: React.ComponentType<CommonBaseTableProps<T>>,
+  type: AnimalType | undefined,
   fetchFn: (options: string, id?: string) => Promise<PaginationResult<T[]>>,
   deleteFn?: (id: string, type: AnimalType) => Promise<void>,
 ) {
+  const additionalColumns = type
+    ? (TABLE_ADDITIONAL_COLUMNS[type] as ColumnDef<T>[])
+    : undefined;
+
   const [searchParams, setSearchParams] = useSearchParams();
   const urlPage = parseInt(searchParams.get('page') || '1', 10);
   const pageLimit = parseInt(searchParams.get('limit') || '10', 10);
@@ -175,6 +187,7 @@ function createAnimalTablePage<T extends AnimalResponse>(
         footerPaginationComponent={paginationComponent}
         loading={loading}
         sortingOptions={tableSortingOptions}
+        additionalColumns={additionalColumns}
       />
     </div>
   );
