@@ -50,12 +50,12 @@ function BaseAnimalPage<T extends AnimalResponse>(
   );
   const navigate = useNavigate();
 
-  const updatePageParams = useCallback(
+  const updateUrlParams = useCallback(
     (
       newPage: number,
       newLimit: number,
-      currentSortBy?: string,
-      currentSortOrder?: string,
+      newSortBy?: string,
+      newSortOrder?: string,
     ) => {
       const params: Record<string, string> = {
         page: (newPage + 1).toString(),
@@ -63,8 +63,8 @@ function BaseAnimalPage<T extends AnimalResponse>(
       };
 
       if (newPage === 0) delete params.page;
-      if (currentSortBy) params.sortBy = currentSortBy;
-      if (currentSortOrder) params.sortOrder = currentSortOrder;
+      if (newSortBy) params.sortBy = newSortBy;
+      if (newSortOrder) params.sortOrder = newSortOrder;
 
       setSearchParams(params);
     },
@@ -85,21 +85,12 @@ function BaseAnimalPage<T extends AnimalResponse>(
 
       const sortState = newSorting[0];
 
-      const params: Record<string, string> = {
-        page: (page + 1).toString(),
-        limit: pageLimit.toString(),
-      };
+      const newSortBy = sortState?.id;
+      const newSortOrder = sortState?.desc ? 'desc' : 'asc';
 
-      if (page === 0) delete params.page;
-
-      if (sortState) {
-        params.sortBy = sortState.id;
-        params.sortOrder = sortState.desc ? 'desc' : 'asc';
-      }
-
-      setSearchParams(params);
+      updateUrlParams(page, pageLimit, newSortBy, newSortOrder);
     },
-    [tableSortingState, page, pageLimit, setSearchParams],
+    [tableSortingState, page, pageLimit, updateUrlParams],
   );
 
   const paginationComponent = useMemo(
@@ -107,16 +98,16 @@ function BaseAnimalPage<T extends AnimalResponse>(
       <PaginationComponent
         page={page}
         setPage={(newPage) =>
-          updatePageParams(newPage, pageLimit, sortBy, sortOrder)
+          updateUrlParams(newPage, pageLimit, sortBy, sortOrder)
         }
         pageLimit={pageLimit}
         setPageLimit={(newLimit) =>
-          updatePageParams(0, newLimit, sortBy, sortOrder)
+          updateUrlParams(0, newLimit, sortBy, sortOrder)
         }
         totalCount={totalCount}
       />
     ),
-    [page, pageLimit, totalCount, updatePageParams, sortBy, sortOrder],
+    [page, pageLimit, totalCount, updateUrlParams, sortBy, sortOrder],
   );
 
   const tableActionOptions = useMemo(() => {
