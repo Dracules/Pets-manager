@@ -1,15 +1,19 @@
-import BaseAnimalPage from '../../base/ui/BaseAnimalPage';
+import createAnimalTablePage from '../../base/ui/AnimalTablePage';
 import CatsApi from '../api/catsApi';
 import CatTable from './CatTable';
 
 export const CatsPage = () => {
-  return BaseAnimalPage(CatTable, CatsApi.getCats);
+  return createAnimalTablePage(CatTable, CatsApi.getCats);
 };
 
 export const UserCatsPage = () => {
-  return BaseAnimalPage(CatTable, CatsApi.getUserCats, CatsApi.deleteCats);
+  return createAnimalTablePage(
+    CatTable,
+    CatsApi.getUserCats,
+    CatsApi.deleteCats,
+  );
 };
 
 export const CatsPageByOwner = () => {
-  return BaseAnimalPage(CatTable, CatsApi.getUserCats);
+  return createAnimalTablePage(CatTable, CatsApi.getUserCats);
 };

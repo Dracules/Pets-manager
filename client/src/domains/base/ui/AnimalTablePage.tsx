@@ -22,7 +22,7 @@ import { ROUTES } from '../../../shared/routes/constants/routes';
 
 const EMPTY_ARRAY: never[] = [];
 
-function BaseAnimalPage<T extends AnimalResponse>(
+function createAnimalTablePage<T extends AnimalResponse>(
   AnimalTable: React.ComponentType<CommonBaseTableProps<T>>,
   fetchFn: (options: string, id?: string) => Promise<PaginationResult<T[]>>,
   deleteFn?: (id: string, type: AnimalType) => Promise<void>,
@@ -180,4 +180,4 @@ function BaseAnimalPage<T extends AnimalResponse>(
   );
 }
 
-export default BaseAnimalPage;
+export default createAnimalTablePage;

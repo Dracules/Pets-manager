@@ -1,13 +1,13 @@
-import BaseAnimalPage from '../../base/ui/BaseAnimalPage';
+import createAnimalTablePage from '../../base/ui/AnimalTablePage';
 import ParrotsApi from '../api/parrotsApi';
 import ParrotTable from './ParrotTable';
 
 export const ParrotsPage = () => {
-  return BaseAnimalPage(ParrotTable, ParrotsApi.getParrots);
+  return createAnimalTablePage(ParrotTable, ParrotsApi.getParrots);
 };
 
 export const UserParrotsPage = () => {
-  return BaseAnimalPage(
+  return createAnimalTablePage(
     ParrotTable,
     ParrotsApi.getUserParrots,
     ParrotsApi.deleteParrots,
@@ -15,5 +15,5 @@ export const UserParrotsPage = () => {
 };
 
 export const ParrotsPageByOwner = () => {
-  return BaseAnimalPage(ParrotTable, ParrotsApi.getUserParrots);
+  return createAnimalTablePage(ParrotTable, ParrotsApi.getUserParrots);
 };
