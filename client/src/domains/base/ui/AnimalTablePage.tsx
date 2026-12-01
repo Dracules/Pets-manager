@@ -18,7 +18,7 @@ import {
   SortColumns,
 } from '../../../shared/model/types/sort.columns';
 import { ROUTES } from '../../../shared/routes/constants/routes';
-import AnimalTable from './AnimalTableBase';
+import AnimalTable from './AnimalTable';
 import catAdditionalColumns from '../../cat/model/catAdditionalColumns';
 import dogAdditionalColumns from '../../dog/model/dogAdditionalColumns';
 import parrotAdditionalColumns from '../../parrot/model/parrotAdditionalColumns';
