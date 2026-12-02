@@ -1,7 +1,5 @@
 import { type ColumnDef } from '@tanstack/react-table';
-import type { CommonBaseTableProps } from '../../base/model/BaseTableProps';
-import type { ParrotResponse } from '../model/parrot.response.interface';
-import AnimalTableBase from '../../base/ui/AnimalTableBase';
+import type { ParrotResponse } from './parrot.response.interface';
 import MultiTags from '../../../shared/ui/MultiTags';
 
 const parrotAdditionalColumns: ColumnDef<ParrotResponse>[] = [
@@ -16,10 +14,4 @@ const parrotAdditionalColumns: ColumnDef<ParrotResponse>[] = [
   },
 ];
 
-function ParrotTable(props: CommonBaseTableProps<ParrotResponse>) {
-  return (
-    <AnimalTableBase {...props} additionalColumns={parrotAdditionalColumns} />
-  );
-}
-
-export default ParrotTable;
+export default parrotAdditionalColumns;

@@ -1,15 +1,17 @@
-import BaseAnimalPage from '../../base/ui/BaseAnimalPage';
+import { AnimalType } from '../../animal/model/animal.type';
+import createAnimalTablePage from '../../base/ui/AnimalTablePage';
 import DogsApi from '../api/dogsApi';
-import DogTable from './DogTable';
+
+const type: AnimalType = 'dog';
 
 export const DogsPage = () => {
-  return BaseAnimalPage(DogTable, DogsApi.getDogs);
+  return createAnimalTablePage(type, DogsApi.getDogs);
 };
 
 export const UserDogsPage = () => {
-  return BaseAnimalPage(DogTable, DogsApi.getUserDogs, DogsApi.deleteDogs);
+  return createAnimalTablePage(type, DogsApi.getUserDogs, DogsApi.deleteDogs);
 };
 
 export const DogsPageByOwner = () => {
-  return BaseAnimalPage(DogTable, DogsApi.getUserDogs);
+  return createAnimalTablePage(type, DogsApi.getUserDogs);
 };

@@ -1,7 +1,5 @@
 import { type ColumnDef } from '@tanstack/react-table';
-import type { CommonBaseTableProps } from '../../base/model/BaseTableProps';
-import type { DogResponse } from '../model/dog.response.interface';
-import AnimalTableBase from '../../base/ui/AnimalTableBase';
+import type { DogResponse } from './dog.response.interface';
 import MultiTags from '../../../shared/ui/MultiTags';
 
 const dogAdditionalColumns: ColumnDef<DogResponse>[] = [
@@ -16,10 +14,4 @@ const dogAdditionalColumns: ColumnDef<DogResponse>[] = [
   },
 ];
 
-function DogTable(props: CommonBaseTableProps<DogResponse>) {
-  return (
-    <AnimalTableBase {...props} additionalColumns={dogAdditionalColumns} />
-  );
-}
-
-export default DogTable;
+export default dogAdditionalColumns;

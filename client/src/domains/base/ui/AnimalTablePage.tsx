@@ -1,5 +1,4 @@
 import useFetchData from '../model/useFetchData';
-import type { CommonBaseTableProps } from '../model/BaseTableProps';
 import type { AnimalType } from '../../animal/model/animal.type';
 import { toast } from 'react-toastify';
 import {
@@ -13,20 +12,33 @@ import { useCallback, useMemo } from 'react';
 import type { PaginationResult } from '../../../shared/model/interfaces/pagination.result';
 import PaginationComponent from './PaginationComponent';
 import { LoadErrorComponent } from './ErrorComponent';
-import { SortingState } from '@tanstack/react-table';
+import { ColumnDef, SortingState } from '@tanstack/react-table';
 import {
   isSortColumn,
   SortColumns,
 } from '../../../shared/model/types/sort.columns';
 import { ROUTES } from '../../../shared/routes/constants/routes';
+import AnimalTable from './AnimalTable';
+import catAdditionalColumns from '../../cat/model/catAdditionalColumns';
+import dogAdditionalColumns from '../../dog/model/dogAdditionalColumns';
+import parrotAdditionalColumns from '../../parrot/model/parrotAdditionalColumns';
 
 const EMPTY_ARRAY: never[] = [];
+const TABLE_ADDITIONAL_COLUMNS: Record<AnimalType, ColumnDef<any>[]> = {
+  cat: catAdditionalColumns,
+  dog: dogAdditionalColumns,
+  parrot: parrotAdditionalColumns,
+};
 
-function BaseAnimalPage<T extends AnimalResponse>(
-  AnimalTable: React.ComponentType<CommonBaseTableProps<T>>,
+function createAnimalTablePage<T extends AnimalResponse>(
+  type: AnimalType | undefined,
   fetchFn: (options: string, id?: string) => Promise<PaginationResult<T[]>>,
   deleteFn?: (id: string, type: AnimalType) => Promise<void>,
 ) {
+  const additionalColumns = type
+    ? (TABLE_ADDITIONAL_COLUMNS[type] as ColumnDef<T>[])
+    : undefined;
+
   const [searchParams, setSearchParams] = useSearchParams();
   const urlPage = parseInt(searchParams.get('page') || '1', 10);
   const pageLimit = parseInt(searchParams.get('limit') || '10', 10);
@@ -50,12 +62,12 @@ function BaseAnimalPage<T extends AnimalResponse>(
   );
   const navigate = useNavigate();
 
-  const updatePageParams = useCallback(
+  const updateUrlParams = useCallback(
     (
       newPage: number,
       newLimit: number,
-      currentSortBy?: string,
-      currentSortOrder?: string,
+      newSortBy?: string,
+      newSortOrder?: string,
     ) => {
       const params: Record<string, string> = {
         page: (newPage + 1).toString(),
@@ -63,8 +75,8 @@ function BaseAnimalPage<T extends AnimalResponse>(
       };
 
       if (newPage === 0) delete params.page;
-      if (currentSortBy) params.sortBy = currentSortBy;
-      if (currentSortOrder) params.sortOrder = currentSortOrder;
+      if (newSortBy) params.sortBy = newSortBy;
+      if (newSortOrder) params.sortOrder = newSortOrder;
 
       setSearchParams(params);
     },
@@ -85,21 +97,12 @@ function BaseAnimalPage<T extends AnimalResponse>(
 
       const sortState = newSorting[0];
 
-      const params: Record<string, string> = {
-        page: (page + 1).toString(),
-        limit: pageLimit.toString(),
-      };
+      const newSortBy = sortState?.id;
+      const newSortOrder = sortState?.desc ? 'desc' : 'asc';
 
-      if (page === 0) delete params.page;
-
-      if (sortState) {
-        params.sortBy = sortState.id;
-        params.sortOrder = sortState.desc ? 'desc' : 'asc';
-      }
-
-      setSearchParams(params);
+      updateUrlParams(page, pageLimit, newSortBy, newSortOrder);
     },
-    [tableSortingState, page, pageLimit, setSearchParams],
+    [tableSortingState, page, pageLimit, updateUrlParams],
   );
 
   const paginationComponent = useMemo(
@@ -107,16 +110,16 @@ function BaseAnimalPage<T extends AnimalResponse>(
       <PaginationComponent
         page={page}
         setPage={(newPage) =>
-          updatePageParams(newPage, pageLimit, sortBy, sortOrder)
+          updateUrlParams(newPage, pageLimit, sortBy, sortOrder)
         }
         pageLimit={pageLimit}
         setPageLimit={(newLimit) =>
-          updatePageParams(0, newLimit, sortBy, sortOrder)
+          updateUrlParams(0, newLimit, sortBy, sortOrder)
         }
         totalCount={totalCount}
       />
     ),
-    [page, pageLimit, totalCount, updatePageParams, sortBy, sortOrder],
+    [page, pageLimit, totalCount, updateUrlParams, sortBy, sortOrder],
   );
 
   const tableActionOptions = useMemo(() => {
@@ -184,9 +187,10 @@ function BaseAnimalPage<T extends AnimalResponse>(
         footerPaginationComponent={paginationComponent}
         loading={loading}
         sortingOptions={tableSortingOptions}
+        additionalColumns={additionalColumns}
       />
     </div>
   );
 }
 
-export default BaseAnimalPage;
+export default createAnimalTablePage;

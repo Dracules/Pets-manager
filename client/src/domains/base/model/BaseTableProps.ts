@@ -38,10 +38,10 @@ export interface CommonBaseTableProps<T extends AnimalResponse> {
   sortingOptions: SortingOptions | undefined;
 }
 
-export interface AnimalTableBaseProps<
+export interface AnimalTableProps<
   T extends AnimalResponse,
 > extends CommonBaseTableProps<T> {
-  additionalColumns?: ColumnDef<T>[];
+  additionalColumns: ColumnDef<T>[] | undefined;
 }
 
 export interface BaseTableProps<T extends AnimalResponse> extends Omit<

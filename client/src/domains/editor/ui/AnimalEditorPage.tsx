@@ -12,6 +12,12 @@ interface AnimalEditorPageProps {
   mode: EditorPageMode;
 }
 
+const ANIMAL_TYPES = [
+  { value: 'cat' as const, Icon: CatIcon, label: 'Cat' },
+  { value: 'dog' as const, Icon: DogIcon, label: 'Dog' },
+  { value: 'parrot' as const, Icon: ParrotIcon, label: 'Parrot' },
+];
+
 function AnimalEditorPage({ mode }: AnimalEditorPageProps) {
   const [animalType, setAnimalType] = useState<AnimalType>('cat');
   const [searchParams] = useSearchParams();
@@ -22,41 +28,19 @@ function AnimalEditorPage({ mode }: AnimalEditorPageProps) {
     <div>
       {mode === 'create' && (
         <div className={styles.animalTypeSelector}>
-          <label className={styles.radioLabel}>
-            <input
-              type="radio"
-              name="animalType"
-              checked={currentType === 'cat'}
-              onChange={() => setAnimalType('cat')}
-              className={styles.radioInput}
-            />
-            <CatIcon className={styles.radioIcon} />
-            <span>Cat</span>
-          </label>
-
-          <label className={styles.radioLabel}>
-            <input
-              type="radio"
-              name="animalType"
-              checked={currentType === 'dog'}
-              onChange={() => setAnimalType('dog')}
-              className={styles.radioInput}
-            />
-            <DogIcon className={styles.radioIcon} />
-            <span>Dog</span>
-          </label>
-
-          <label className={styles.radioLabel}>
-            <input
-              type="radio"
-              name="animalType"
-              checked={currentType === 'parrot'}
-              onChange={() => setAnimalType('parrot')}
-              className={styles.radioInput}
-            />
-            <ParrotIcon className={styles.radioIcon} />
-            <span>Parrot</span>
-          </label>
+          {ANIMAL_TYPES.map(({ value, Icon, label }) => (
+            <label key={value} className={styles.radioLabel}>
+              <input
+                type="radio"
+                name="animalType"
+                checked={currentType === value}
+                onChange={() => setAnimalType(value)}
+                className={styles.radioInput}
+              />
+              <Icon className={styles.radioIcon} />
+              <span>{label}</span>
+            </label>
+          ))}
         </div>
       )}
 

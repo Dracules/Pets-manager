@@ -1,6 +1,6 @@
 import { type ColumnDef } from '@tanstack/react-table';
 import BaseTable from './BaseTable';
-import type { AnimalTableBaseProps } from '../model/BaseTableProps';
+import type { AnimalTableProps } from '../model/BaseTableProps';
 import { useMemo } from 'react';
 import type { AnimalResponse } from '../../animal/model/animal.response.interface';
 import {
@@ -61,14 +61,14 @@ const baseColumns: ColumnDef<AnimalResponse>[] = [
   },
 ];
 
-function AnimalTableBase<T extends AnimalResponse>({
+function AnimalTable<T extends AnimalResponse>({
   data,
   actionOptions,
   footerPaginationComponent,
   loading,
   additionalColumns,
   sortingOptions,
-}: AnimalTableBaseProps<T>) {
+}: AnimalTableProps<T>) {
   const sharedColumns = useMemo<ColumnDef<T>[]>(() => {
     const cols = [...baseColumns] as ColumnDef<T>[];
 
@@ -151,4 +151,4 @@ function AnimalTableBase<T extends AnimalResponse>({
   );
 }
 
-export default AnimalTableBase;
+export default AnimalTable;
