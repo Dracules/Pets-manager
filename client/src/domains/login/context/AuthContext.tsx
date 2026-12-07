@@ -83,9 +83,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       ROUTES.LOGIN,
       isJwtExpired
         ? {
-            state: { isJwtExpired: true },
+            state: { isJwtExpired: true, replace: true },
           }
-        : { state: { isJwtExpired: false} },
+        : { state: { isJwtExpired: false, replace: true } },
     );
   }, []);
 
