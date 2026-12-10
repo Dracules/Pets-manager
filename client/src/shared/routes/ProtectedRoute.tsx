@@ -9,21 +9,21 @@ import styles from './css/ProtectedRoute.module.css';
 import { ROUTES } from './constants/routes';
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { token, refresh, logout, isRefreshing } = useAuth();
+  const { token, refresh, logout, isRefreshing, isLogout } = useAuth();
   const location = useLocation();
 
   const hasNoToken = !token.access_token;
   const isExpired = hasNoToken ? true : isTokenExpired(token.access_token);
 
   useEffect(() => {
-    if (isExpired && !isRefreshing) {
+    if (!isLogout && isExpired && !isRefreshing) {
       refresh().catch(() => {
         logout(true);
       });
     }
   }, [location.pathname, isExpired, isRefreshing, refresh, logout]);
 
-  if (hasNoToken && !isRefreshing) {
+  if (!isLogout && hasNoToken && !isRefreshing) {
     return (
       <Navigate to={ROUTES.LOGIN} state={{ isJwtExpired: true }} replace />
     );
