@@ -12,6 +12,7 @@ import AuthLayout from './AuthLayout';
 import SubmitButton from './SubmitButton';
 import { useLocation } from 'react-router';
 import { ROUTES } from '../../../shared/routes/constants/routes';
+import PasswordField from './PasswordField';
 
 export default function LoginPage() {
   const methods = useForm<LoginFormInput>({
@@ -84,10 +85,9 @@ export default function LoginPage() {
             register={register}
             error={errors.login}
           />
-          <FormField
+          <PasswordField
             label={'Password'}
             name={'password'}
-            type={'password'}
             placeholder={'Enter password'}
             register={register}
             error={errors.password}
