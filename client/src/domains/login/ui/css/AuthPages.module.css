@@ -45,6 +45,13 @@
   margin-left: 4px;
 }
 
+.inputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
 .input {
   width: 100%;
   padding: 12px 16px;
@@ -55,6 +62,10 @@
   border: 1px solid var(--border-color);
   border-radius: 8px;
   outline: none;
+}
+
+.inputWithToggle {
+  padding-right: 48px;
 }
 
 .input::placeholder {
@@ -71,6 +82,31 @@
 
 .inputError {
   border-color: var(--red-error);
+}
+
+.toggleButton {
+  position: absolute;
+  right: 12px;
+
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  line-height: 1;
+  border-radius: 4px;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.toggleButton:hover {
+  color: var(--text-primary);
+  background-color: rgba(0, 0, 0, 0.05);
 }
 
 .errorMessage {

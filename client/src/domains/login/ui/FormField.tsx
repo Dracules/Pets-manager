@@ -8,6 +8,7 @@ interface FormFieldProps {
   placeholder: string;
   register: UseFormRegister<any>;
   error: FieldError | undefined;
+  additionalButton?: React.ReactNode;
 }
 
 const FormField = ({
@@ -17,16 +18,22 @@ const FormField = ({
   placeholder,
   register,
   error,
+  additionalButton,
 }: FormFieldProps) => {
   return (
     <div className={styles.field}>
       <label className={styles.label}>{label}</label>
-      <input
-        {...register(name)}
-        type={type}
-        className={`${styles.input} ${error ? styles.inputError : ''}`}
-        placeholder={placeholder}
-      />
+
+      <div className={styles.inputWrapper}>
+        <input
+          {...register(name)}
+          type={type}
+          className={`${styles.input} ${additionalButton ? styles.inputWithToggle : ''} ${error ? styles.inputError : ''}`}
+          placeholder={placeholder}
+        />
+        {additionalButton}
+      </div>
+
       {error && <span className={styles.errorMessage}>{error.message}</span>}
     </div>
   );
