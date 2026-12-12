@@ -6,6 +6,14 @@
 
 html,
 body {
+  --bg-primary: #f8fafc;
+  --bg-surface: #ffffff;
+  --border-color: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --blue-active: #2563eb;
+  --red-error: #ef4444;
+
   margin: 0;
   padding: 0;
   height: 100%;
