@@ -15,6 +15,7 @@ interface EditorProps<T extends Animal> {
   fields: React.ReactNode;
   methods: UseFormReturn<T, any, T>;
   isLoading: boolean;
+  onCancel?: () => void;
 }
 
 const renderError = (message?: unknown) =>
@@ -27,6 +28,7 @@ export default function AnimalEditor<T extends Animal>({
   fields,
   methods,
   isLoading,
+  onCancel,
 }: EditorProps<T>) {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -94,7 +96,7 @@ export default function AnimalEditor<T extends Animal>({
               <button
                 type="button"
                 className={`${styles.button} ${styles.cancelButton}`}
-                onClick={() => void navigate(-1)}
+                onClick={onCancel ?? (() => void navigate(-1))}
                 disabled={isSubmitting || isLoading}
               >
                 Cancel
