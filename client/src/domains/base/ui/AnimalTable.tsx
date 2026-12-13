@@ -1,7 +1,7 @@
 import { type ColumnDef } from '@tanstack/react-table';
 import BaseTable from './BaseTable';
 import type { AnimalTableProps } from '../model/BaseTableProps';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { AnimalResponse } from '../../animal/model/animal.response.interface';
 import {
   AnimalIcon,
@@ -11,6 +11,7 @@ import {
 } from '../../../shared/ui/Icons';
 import styles from './css/AnimalTableBase.module.css';
 import { AnimalType } from '../../animal/model/animal.type';
+import Modal from '../../../shared/ui/Modal';
 
 const baseColumns: ColumnDef<AnimalResponse>[] = [
   {
@@ -69,6 +70,11 @@ function AnimalTable<T extends AnimalResponse>({
   additionalColumns,
   sortingOptions,
 }: AnimalTableProps<T>) {
+  const [itemToDelete, setItemToDelete] = useState<{
+    id: string;
+    type: AnimalType;
+  } | null>(null);
+
   const sharedColumns = useMemo<ColumnDef<T>[]>(() => {
     const cols = [...baseColumns] as ColumnDef<T>[];
 
@@ -105,7 +111,7 @@ function AnimalTable<T extends AnimalResponse>({
         enableSorting: false,
       });
     } else {
-      const { onDelete, onEdit } = actionOptions.editorOptions;
+      const { onEdit } = actionOptions.editorOptions;
 
       const actionColumn: ColumnDef<T> = {
         id: 'actions',
@@ -124,9 +130,12 @@ function AnimalTable<T extends AnimalResponse>({
             <button
               type="button"
               className={`${styles.actionBtn} ${styles.actionBtnDelete}`}
-              onClick={() => {
-                void onDelete(row.original._id, row.original.type);
-              }}
+              onClick={() =>
+                setItemToDelete({
+                  id: row.original._id,
+                  type: row.original.type,
+                })
+              }
             >
               Delete
             </button>
@@ -140,14 +149,36 @@ function AnimalTable<T extends AnimalResponse>({
     return cols;
   }, [actionOptions, additionalColumns]);
 
+  const handleConfirmDelete = () => {
+    if (itemToDelete && actionOptions.type !== 'owner') {
+      void actionOptions.editorOptions.onDelete(
+        itemToDelete.id,
+        itemToDelete.type,
+      );
+    }
+    setItemToDelete(null);
+  };
+
   return (
-    <BaseTable
-      data={data}
-      columns={sharedColumns}
-      footerPaginationComponent={footerPaginationComponent}
-      loading={loading}
-      sortingOptions={sortingOptions}
-    />
+    <>
+      <BaseTable
+        data={data}
+        columns={sharedColumns}
+        footerPaginationComponent={footerPaginationComponent}
+        loading={loading}
+        sortingOptions={sortingOptions}
+      />
+      {actionOptions.type !== 'owner' && (
+        <Modal
+          isOpen={itemToDelete !== null}
+          title="Delete record ?"
+          message="This action cannot be undone."
+          onCancel={() => setItemToDelete(null)}
+          onConfirm={handleConfirmDelete}
+          isDanger
+        />
+      )}
+    </>
   );
 }
 
