@@ -7,6 +7,8 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import axios, { AxiosError } from 'axios';
 
+const baseAnimalDefaults = { description: '', name: '', birthDate: null };
+
 export type UseAnimalEditorOptions<T> = {
   loadById: (id: string) => Promise<T>;
   createItem: (data: T) => Promise<void>;
@@ -25,9 +27,15 @@ export function useAnimalEditor<T extends Animal>({
   defaultValues,
 }: UseAnimalEditorOptions<T>) {
   const { id } = useParams();
+
+  const mergedDefaultValues = {
+    ...baseAnimalDefaults,
+    ...defaultValues,
+  };
+
   const methods = useForm<T>({
     resolver: yupResolver(validationSchema),
-    ...(defaultValues ? { defaultValues } : {}),
+    defaultValues: mergedDefaultValues as DefaultValues<T>,
   });
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(id ? true : false);
@@ -41,7 +49,12 @@ export function useAnimalEditor<T extends Animal>({
       try {
         const item = await loadById(id);
         if (item) {
-          methods.reset(item);
+          const normalizedItem = {
+            ...mergedDefaultValues,
+            ...item,
+            birthDate: item.birthDate ? new Date(item.birthDate) : null,
+          };
+          methods.reset(normalizedItem);
         } else {
           setError('Animal not found');
         }
@@ -61,7 +74,7 @@ export function useAnimalEditor<T extends Animal>({
     };
 
     void loadAnimal();
-  }, [id, methods]);
+  }, [id, methods.reset]);
 
   const onSubmit = async (data: T) => {
     const toastId = toast.loading(id ? 'Updating...' : 'Creating...');
