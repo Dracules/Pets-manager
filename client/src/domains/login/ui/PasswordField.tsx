@@ -2,13 +2,14 @@ import { useState } from 'react';
 import FormField from './FormField';
 import styles from './css/AuthPages.module.css';
 import { FaRegEye, FaRegEyeSlash } from 'react-icons/fa';
+import { FieldError, UseFormRegister } from 'react-hook-form';
 
 interface PasswordFieldProps {
   label: string;
   name: string;
   placeholder: string;
-  register: any;
-  error?: any;
+  register: UseFormRegister<any>;
+  error: FieldError | undefined;
 }
 
 const PasswordField = ({
