@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { useBlocker, useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
 import LoadingComponent from '../../../shared/ui/LoadingComponent';
 import { Animal } from '../../animal/model/animal.interface';
@@ -25,7 +25,6 @@ export function EditorWrapper<T extends Animal>({
 }: EditorWrapperProps<T>) {
   const { methods, onSubmit, isLoading, error } = useAnimalEditor<T>(options);
   const navigate = useNavigate();
-  const [showCancelModal, setShowCancelModal] = useState(false);
 
   useEffect(() => {
     if (error) {
@@ -34,23 +33,25 @@ export function EditorWrapper<T extends Animal>({
     }
   }, [error, redirectRoute]);
 
-  const hasChanges = Object.keys(methods.formState.dirtyFields).length;
+  const hasChanges = Object.keys(methods.formState.dirtyFields).length > 0;
+
+  const hasChangesRef = useRef(hasChanges);
+  hasChangesRef.current = hasChanges;
+
+  const blocker = useBlocker(() => hasChangesRef.current);
+
+  const isModalOpen = blocker.state === 'blocked';
+
+  const handleConfirmLeave = () => {
+    blocker.proceed?.();
+  };
+
+  const handleCancelLeave = () => {
+    blocker.reset?.();
+  };
 
   const handleCancelClick = () => {
-    if (hasChanges) {
-      setShowCancelModal(true);
-    } else {
-      void navigate(redirectRoute);
-    }
-  };
-
-  const handleConfirmCancel = () => {
-    setShowCancelModal(false);
     void navigate(redirectRoute);
-  };
-
-  const handleModalClose = () => {
-    setShowCancelModal(false);
   };
 
   return (
@@ -69,11 +70,11 @@ export function EditorWrapper<T extends Animal>({
       )}
 
       <Modal
-        isOpen={showCancelModal}
+        isOpen={isModalOpen}
         title="Discard changes?"
         message="All unsaved changes will be lost."
-        onConfirm={handleConfirmCancel}
-        onCancel={handleModalClose}
+        onConfirm={handleConfirmLeave}
+        onCancel={handleCancelLeave}
         isDanger
       />
     </div>
