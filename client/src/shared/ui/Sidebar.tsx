@@ -10,8 +10,9 @@ import {
 import { RxExit } from 'react-icons/rx';
 import { IoMdAddCircleOutline } from 'react-icons/io';
 import styles from './css/AppSidebar.module.css';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { ROUTES } from '../routes/constants/routes';
+import Modal from './Modal';
 
 interface AppSidebarProps {
   collapsed: boolean;
@@ -20,7 +21,22 @@ interface AppSidebarProps {
 
 function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
   const { token, logout } = useAuth();
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+
   const iconSize = 30;
+
+  const handleLogoutClick = () => {
+    setIsLogoutModalOpen(true);
+  };
+
+  const handleConfirmLogout = () => {
+    setIsLogoutModalOpen(false);
+    logout();
+  };
+
+  const handleCancelLogout = () => {
+    setIsLogoutModalOpen(false);
+  };
 
   return (
     <Sidebar
@@ -102,7 +118,7 @@ function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                     <RxExit size={iconSize} />
                   </div>
                 }
-                onClick={() => logout()}
+                onClick={handleLogoutClick}
               >
                 Logout
               </MenuItem>
@@ -124,6 +140,15 @@ function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
           </Menu>
         </div>
       </div>
+
+      <Modal
+        isOpen={isLogoutModalOpen}
+        title="Confirm logout"
+        message="Are you sure you want to log out?"
+        onConfirm={handleConfirmLogout}
+        onCancel={handleCancelLogout}
+        isDanger
+      />
     </Sidebar>
   );
 }
