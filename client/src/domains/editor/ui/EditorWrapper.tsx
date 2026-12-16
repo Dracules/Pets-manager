@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { useBlocker, useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
 import LoadingComponent from '../../../shared/ui/LoadingComponent';
 import { Animal } from '../../animal/model/animal.interface';
@@ -10,6 +10,7 @@ import {
 import AnimalEditor from './AnimalEditor';
 import commonStyles from './css/AnimalEditor.module.css';
 import { UseFormReturn } from 'react-hook-form';
+import Modal from '../../../shared/ui/Modal';
 
 interface EditorWrapperProps<T extends Animal> {
   options: UseAnimalEditorOptions<T>;
@@ -32,6 +33,27 @@ export function EditorWrapper<T extends Animal>({
     }
   }, [error, redirectRoute]);
 
+  const hasChanges = Object.keys(methods.formState.dirtyFields).length > 0;
+
+  const hasChangesRef = useRef(hasChanges);
+  hasChangesRef.current = hasChanges;
+
+  const blocker = useBlocker(() => hasChangesRef.current);
+
+  const isModalOpen = blocker.state === 'blocked';
+
+  const handleConfirmLeave = () => {
+    blocker.proceed?.();
+  };
+
+  const handleCancelLeave = () => {
+    blocker.reset?.();
+  };
+
+  const handleCancelClick = () => {
+    void navigate(redirectRoute);
+  };
+
   return (
     <div className={commonStyles.formContainer}>
       <AnimalEditor<T>
@@ -39,12 +61,22 @@ export function EditorWrapper<T extends Animal>({
         onSubmit={onSubmit}
         methods={methods}
         isLoading={isLoading}
+        onCancel={handleCancelClick}
       />
       {isLoading && (
         <div className={commonStyles.formLoaderOverlay}>
           <LoadingComponent />
         </div>
       )}
+
+      <Modal
+        isOpen={isModalOpen}
+        title="Discard changes?"
+        message="All unsaved changes will be lost."
+        onConfirm={handleConfirmLeave}
+        onCancel={handleCancelLeave}
+        isDanger
+      />
     </div>
   );
 }
