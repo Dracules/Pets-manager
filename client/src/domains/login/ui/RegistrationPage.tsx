@@ -9,6 +9,7 @@ import FormField from './FormField';
 import AuthLayout from './AuthLayout';
 import SubmitButton from './SubmitButton';
 import { ROUTES } from '../../../shared/routes/constants/routes';
+import PasswordField from './PasswordField';
 
 export default function RegistrationPage() {
   const methods = useForm<RegistrationFormInput>({
@@ -63,18 +64,16 @@ export default function RegistrationPage() {
               register={register}
               error={errors.login}
             />
-            <FormField
+            <PasswordField
               label={'Password'}
               name={'password'}
-              type={'password'}
               placeholder={'Enter password'}
               register={register}
               error={errors.password}
             />
-            <FormField
+            <PasswordField
               label={'Confirm Password'}
               name={'confirmPassword'}
-              type={'password'}
               placeholder={'Repeat password'}
               register={register}
               error={errors.confirmPassword}
