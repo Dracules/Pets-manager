@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Navigate } from 'react-router';
 import {
   isTokenExpired,
@@ -19,11 +19,19 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const shouldRefresh = isExpired && canRefresh && !isRefreshing;
   const shouldLogout = isExpired && !canRefresh;
 
+  const refreshCalledRef = useRef(false);
+
   useEffect(() => {
-    if (shouldRefresh && !isLogout) {
-      refresh().catch(() => {
-        logout(true);
-      });
+    if (shouldRefresh && !refreshCalledRef.current && !isLogout) {
+      refreshCalledRef.current = true;
+
+      refresh()
+        .catch(() => {
+          logout(true);
+        })
+        .finally(() => {
+          refreshCalledRef.current = false;
+        });
     }
   }, [shouldRefresh, refresh, logout]);
 
