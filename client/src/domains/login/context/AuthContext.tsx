@@ -78,11 +78,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   const logout = useCallback((isJwtExpired: boolean = false) => {
+    if (isLogoutRef.current) return;
+    isLogoutRef.current = true;
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     setToken({ access_token: null, refresh_token: null });
     refreshPromiseRef.current = null;
-    isLogoutRef.current = true;
     void navigate(
       ROUTES.LOGIN,
       isJwtExpired
