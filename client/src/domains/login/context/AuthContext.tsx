@@ -55,7 +55,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const refreshPromiseRef = useRef<Promise<FullJwtToken> | null>(null);
-  const isLogoutRef = useRef<boolean>(true);
+  const isLogoutRef = useRef<boolean>(false);
   const navigate = useNavigate();
 
   const updateToken = useCallback((newToken: FullJwtToken) => {
