@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Navigate } from 'react-router';
 import {
   isTokenExpired,
   useAuth,
@@ -10,32 +10,42 @@ import { ROUTES } from './constants/routes';
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { token, refresh, logout, isRefreshing, isLogout } = useAuth();
-  const location = useLocation();
 
   const hasNoToken = !token.access_token;
-  const isExpired = hasNoToken ? true : isTokenExpired(token.access_token);
+  const isExpired = hasNoToken || isTokenExpired(token.access_token);
+  const canRefresh =
+    !!token.refresh_token && !isTokenExpired(token.refresh_token);
+
+  const shouldRefresh = isExpired && canRefresh && !isRefreshing;
+  const shouldLogout = isExpired && !canRefresh;
 
   useEffect(() => {
-    if (!isLogout && isExpired && !isRefreshing) {
+    if (shouldRefresh && !isLogout) {
       refresh().catch(() => {
         logout(true);
       });
     }
-  }, [location.pathname, isExpired, isRefreshing, refresh, logout]);
+  }, [shouldRefresh, refresh, logout]);
 
-  if (!isLogout && hasNoToken && !isRefreshing) {
-    return (
-      <Navigate to={ROUTES.LOGIN} state={{ isJwtExpired: true }} replace />
-    );
-  }
+  useEffect(() => {
+    if (shouldLogout && !isLogout) {
+      logout(true);
+    }
+  }, [shouldLogout, logout]);
 
-  if (isExpired || isRefreshing) {
+  if (shouldRefresh || isRefreshing || shouldLogout) {
     return (
       <div className={styles.overlayWrapper}>
         <div className={styles.screenLoaderOverlay}>
           <LoadingComponent />
         </div>
       </div>
+    );
+  }
+
+  if (isExpired && !isLogout) {
+    return (
+      <Navigate to={ROUTES.LOGIN} state={{ isJwtExpired: true }} replace />
     );
   }
 
