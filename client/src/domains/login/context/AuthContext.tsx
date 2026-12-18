@@ -55,7 +55,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const refreshPromiseRef = useRef<Promise<FullJwtToken> | null>(null);
-  const isLogoutRef = useRef<boolean>(true);
+  const isLogoutRef = useRef<boolean>(false);
   const navigate = useNavigate();
 
   const updateToken = useCallback((newToken: FullJwtToken) => {
@@ -78,11 +78,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   const logout = useCallback((isJwtExpired: boolean = false) => {
+    if (isLogoutRef.current) return;
+    isLogoutRef.current = true;
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     setToken({ access_token: null, refresh_token: null });
     refreshPromiseRef.current = null;
-    isLogoutRef.current = true;
     void navigate(
       ROUTES.LOGIN,
       isJwtExpired
