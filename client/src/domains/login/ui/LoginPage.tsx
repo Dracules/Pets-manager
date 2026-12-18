@@ -37,6 +37,8 @@ export default function LoginPage() {
   });
   const { token, login } = useAuth();
 
+  const [isButtonClicked, setIsButtonClicked] = useState(false);
+
   const {
     register,
     handleSubmit,
@@ -46,12 +48,14 @@ export default function LoginPage() {
 
   const onSubmit: SubmitHandler<LoginFormInput> = async (data) => {
     setMessage({ text: '', error: false });
+    setIsButtonClicked(true);
     try {
       const result = await Auth.signIn(data.login, data.password);
       if (result.access_token && result.refresh_token) {
         login(result);
       } else setMessage({ text: 'Something wrong!', error: true });
     } catch (e) {
+      setIsButtonClicked(false);
       if (isApiError(e) && e.response?.status === 401) {
         setMessage({ text: 'Wrong login or password!', error: true });
       } else {
@@ -62,7 +66,7 @@ export default function LoginPage() {
       }
     }
   };
-  if (token.access_token) {
+  if (token.access_token && !isButtonClicked) {
     return <AuthLayout title={'You have already been authorized!'} />;
   }
 
